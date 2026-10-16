@@ -1,0 +1,73 @@
+# Datos originales locales y referencias descargadas (conservar en disco).
+/ANA/
+/data_ANA_AAA/
+/data_ATA/
+/docs-proyecto-investigacion/
+# Datos masivos: versionar data/README.md y data/manifests/ por separado.
+/data/raw/
+/data/external/
+/data/interim/
+/data/processed/
+
+# Salidas reproducibles y seguimiento local de experimentos.
+/artifacts/
+/checkpoints/
+/outputs/
+/runs/
+/logs/
+/mlruns/
+/mlartifacts/
+/wandb/
+/lightning_logs/
+/tmp/
+/temp/
+*.log
+
+# Python: entornos, bytecode, compilación y herramientas de calidad.
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+.ipynb_checkpoints/
+
+# Credenciales locales. Las plantillas sin secretos son versionables.
+.env
+.env.*
+!.env.example
+!.env.*.example
+/.aws/
+/secrets/
+/credentials/
+*.pem
+*.key
+
+# Configuración local de herramientas, editores y sistema operativo.
+/.agents/
+/.codex/
+/.idea/
+/.vscode/*
+!/.vscode/extensions.json
+!/.vscode/settings.example.json
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Mantener versionables documentos, manifiestos, configuraciones,
+# archivos de bloqueo y reports/; evitar exclusiones globales por formato.
