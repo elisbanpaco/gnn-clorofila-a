@@ -1,13 +1,12 @@
 # Datos originales locales y referencias descargadas (conservar en disco).
-/ANA/
-/data_ANA_AAA/
-/data_ATA/
-/docs-proyecto-investigacion/
+# La propuesta de investigación en docs/proyecto-investigacion/ es versionable.
+/docs/area-estudio/
 # Datos masivos: versionar data/README.md y data/manifests/ por separado.
 /data/raw/
 /data/external/
 /data/interim/
 /data/processed/
+/data/graphs/
 
 # Salidas reproducibles y seguimiento local de experimentos.
 /artifacts/
@@ -65,9 +64,12 @@ coverage.xml
 *.swp
 *.swo
 *~
+.~lock.*#
 .DS_Store
 Thumbs.db
 Desktop.ini
+*.pdf
+!/docs/proyecto-investigacion/Modelo PROYECTO.pdf
 
 # Mantener versionables documentos, manifiestos, configuraciones,
 # archivos de bloqueo y reports/; evitar exclusiones globales por formato.

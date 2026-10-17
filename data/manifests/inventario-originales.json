@@ -1,0 +1,336 @@
+{
+  "fecha": "2026-10-17",
+  "operacion": "Reorganización local sin modificar originales",
+  "archivos": [
+    {
+      "ruta_original": "ANA/data-hidrometrica/Reporte15102026223756.xlsx",
+      "ruta_actual": "data/raw/ana/data-hidrometrica/Reporte15102026223756.xlsx",
+      "bytes": 76642,
+      "sha256": "f9f212d5bc506624ebac6dde855c0eb8d413eafc95a947e7cb41d10807f4c781"
+    },
+    {
+      "ruta_original": "ANA/data-hidrometrica/Reporte15102026223807.xlsx",
+      "ruta_actual": "data/raw/ana/data-hidrometrica/Reporte15102026223807.xlsx",
+      "bytes": 102195,
+      "sha256": "a3fe42955f99da0a2f1bd4ddf425f9f4938a9443fc58ede7d9d975c0cb35689b"
+    },
+    {
+      "ruta_original": "ANA/data-hidrometrica/image.png",
+      "ruta_actual": "data/raw/ana/data-hidrometrica/image.png",
+      "bytes": 1462438,
+      "sha256": "44631918eb4d2152338b5023bdb5202654e6c26457d71421fa87a5ac12e131ea"
+    },
+    {
+      "ruta_original": "ANA/data-pluviometricas/Reporte15102026210942.xlsx",
+      "ruta_actual": "data/raw/ana/data-pluviometricas/Reporte15102026210942.xlsx",
+      "bytes": 92300,
+      "sha256": "5a55e90773ea14634cfb4c331a80cdfbaf5b00b513af842bd05928e7eda3cd79"
+    },
+    {
+      "ruta_original": "ANA/data-pluviometricas/Reporte15102026211204.xlsx",
+      "ruta_actual": "data/raw/ana/data-pluviometricas/Reporte15102026211204.xlsx",
+      "bytes": 28426,
+      "sha256": "39ad67708c737c9b52a3fe44e87a8e36c612411d814cce2eef31537e83aaee3b"
+    },
+    {
+      "ruta_original": "ANA/data-pluviometricas/Reporte15102026211231.xlsx",
+      "ruta_actual": "data/raw/ana/data-pluviometricas/Reporte15102026211231.xlsx",
+      "bytes": 104005,
+      "sha256": "2ac3e74d7dc058b56962fad1fcaaf4a7dfef751d9de4e1a8730fa21ccbba8007"
+    },
+    {
+      "ruta_original": "ANA/data-pluviometricas/Reporte15102026211240.xlsx",
+      "ruta_actual": "data/raw/ana/data-pluviometricas/Reporte15102026211240.xlsx",
+      "bytes": 77193,
+      "sha256": "d26f5c4b09f82128218d4489ad8c16461517e024d07b052acc9351ce2883c34a"
+    },
+    {
+      "ruta_original": "ANA/data-pluviometricas/image.png",
+      "ruta_actual": "data/raw/ana/data-pluviometricas/image.png",
+      "bytes": 1493607,
+      "sha256": "c7acc30d07e5a38158df995f9111a792f61df5a04c45c5af9ba9b62f12a0b222"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/.~lock.2026_10_15_22_51_41_807.xls#",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/.~lock.2026_10_15_22_51_41_807.xls#",
+      "bytes": 74,
+      "sha256": "994b4db391ccd33b209b7bf16d9ad39dd750f1e65467b92ab89ea95fc790f3a0"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/.~lock.2026_10_15_22_52_03_625.xls#",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/.~lock.2026_10_15_22_52_03_625.xls#",
+      "bytes": 74,
+      "sha256": "27b12bf57646b4c181779159603f315edda5ed45e8c2347b91609e1b475b8aba"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_51_41_807.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_51_41_807.xls",
+      "bytes": 57280,
+      "sha256": "36c91a6d768147321584a5ccfcd26bba97793fe578aef6a2cd963b95f25494bf"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_52_03_625.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_52_03_625.xls",
+      "bytes": 57280,
+      "sha256": "d448d31e188bddd31e0045b6a5ab700590d1e7e3b73a25d675b7484cd58ff845"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_52_10_203.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_52_10_203.xls",
+      "bytes": 57280,
+      "sha256": "4e1173314b3e1ddfa201ccd5da68335ffe2dc92d6b9bb815e037a3c0c6dc487f"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_52_18_378.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_52_18_378.xls",
+      "bytes": 57280,
+      "sha256": "67bc1581e4239d2d8beaac433a40634b6ad5bc2366af87993f83a459dd23d529"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_52_25_867.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_52_25_867.xls",
+      "bytes": 57280,
+      "sha256": "4b94f3b5444550a4c654aa723f5531beaa2fd81217396af04445d8d945e739ea"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_54_33_349.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_54_33_349.xls",
+      "bytes": 57280,
+      "sha256": "1cfbb8aad5b1a343186297c71a0f1faf69a286edaefafedb80813c3161365f5a"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_54_42_149.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_54_42_149.xls",
+      "bytes": 57280,
+      "sha256": "12d3038b1d04611a171439ecbbbfb90e3d5ec7b206e56172eecb9a85c39ce14e"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_54_49_711.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_54_49_711.xls",
+      "bytes": 57280,
+      "sha256": "6c168e5b7011ef9536e0a3fcb11f19c4d5c7fc9135e7b6c852a2c7bbbacab38e"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_54_55_402.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_54_55_402.xls",
+      "bytes": 57280,
+      "sha256": "04cc668bef1150c85aa276fb75936fbf39bb51867d49a96e1aae52c0de423dc1"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_55_01_906.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_55_01_906.xls",
+      "bytes": 57280,
+      "sha256": "4c32b351e1545292069e5a05aef426a48d46526b3232a4fe5b68bf862ac355ee"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_55_10_469.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_55_10_469.xls",
+      "bytes": 57280,
+      "sha256": "3c04f4648dd539835bee453eb2904dfc2086f655b90dfda2a46dbba4389e11f6"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_56_06_568.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_56_06_568.xls",
+      "bytes": 57280,
+      "sha256": "6dec868e28d0ec67b132eb0b55c76aeb5a4e285f9c180eb41c85305c40423a99"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_57_36_212.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_57_36_212.xls",
+      "bytes": 57280,
+      "sha256": "4747ca44e3d34c3bbc0d3e6fe7148f71217e71b9239528cd4d3d55ad4718de52"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_58_08_425.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_58_08_425.xls",
+      "bytes": 57280,
+      "sha256": "7fa9360bbfc8fdf9f75658a2d6d2e7e2d64c539d1ec46f30826c5f8620ad4eff"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_58_15_070.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_58_15_070.xls",
+      "bytes": 57280,
+      "sha256": "91e18affde4e092b06a7ef0cef29648ad9a5f49886e8789021a3387f456be58e"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_58_42_111.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_58_42_111.xls",
+      "bytes": 57280,
+      "sha256": "aef42bed5a0e032da09d783987cf29c5322cccedd905b99b65ce98c9e569be74"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_58_49_877.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_58_49_877.xls",
+      "bytes": 57280,
+      "sha256": "8968b8a2d58fc85c817440c24a07d10c08394c86a0b0d8d6ac93ef65d8f8888a"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_58_59_443.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_58_59_443.xls",
+      "bytes": 57280,
+      "sha256": "b1a01c01aec900b3d9bd1f49bf7cdb3a5da008251457ea9508e0f7a3cf920f2e"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_22_59_17_091.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_22_59_17_091.xls",
+      "bytes": 57280,
+      "sha256": "8c8633e0b00a870d7d5c85d20ad553c023191e3bbb17c713287782ec953dacce"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_02_43_065.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_02_43_065.xls",
+      "bytes": 65472,
+      "sha256": "5abe5aa86931132441ab409ee060077d6fb59557b425d4bf6a0df9fc9e8ca499"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_02_52_459.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_02_52_459.xls",
+      "bytes": 65472,
+      "sha256": "ded96034a0fe916fe5454ffb5cdc0578b3bd9c1cbbbf554e019ced5836778df8"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_02_58_162.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_02_58_162.xls",
+      "bytes": 65472,
+      "sha256": "901cf211473473b611a18f0b1de1f57676494e3eb2ca5bda5c28ec9750f9379e"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_03_05_463.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_03_05_463.xls",
+      "bytes": 65472,
+      "sha256": "895d86c0a5ff1297fa055696d95d82d4b19d4a6ba0079b4123303e512ebe2412"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_03_11_858.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_03_11_858.xls",
+      "bytes": 57280,
+      "sha256": "c92da5df3427f2f55e69e340281b9fa7a2a1f1e1c7772634cb8933318ae50db5"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_04_06_392.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_04_06_392.xls",
+      "bytes": 65472,
+      "sha256": "08db6616fb17910721e73e9e52d15a5e7d909fe91fe5905282edf9f01f547ed7"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/2026_10_15_23_04_35_310.xls",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/2026_10_15_23_04_35_310.xls",
+      "bytes": 57280,
+      "sha256": "cb1cee8222bd9be848d1b50eb842fbe7bb7eb2aab01985768019c0739be2c0e6"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/delimitacion-puno-lago.png",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/delimitacion-puno-lago.png",
+      "bytes": 965666,
+      "sha256": "5d8e4d7093b52c6dc2002b3139d87a68be25485ef9093c5b0bd5a8c5a24c405c"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/image.png",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/image.png",
+      "bytes": 1886667,
+      "sha256": "725b48a3ddd1022a9407efe421f058391c550dc3c130990bae15e0f458242364"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/image2.png",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/image2.png",
+      "bytes": 1446311,
+      "sha256": "8aebe99d0d7788ccb399b82cdd4a7474cc31be65930e286297af7f4c7a47fe9b"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/image3.png",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/image3.png",
+      "bytes": 1058123,
+      "sha256": "939e013600f8d1b5b71e66a2e60fbb7653f9ef9a0ae9d91a27bae0277110cec1"
+    },
+    {
+      "ruta_original": "ANA/monitoreo-calidad-agua/image4.png",
+      "ruta_actual": "data/raw/ana/monitoreo-calidad-agua/image4.png",
+      "bytes": 912272,
+      "sha256": "1c21e7d3f4070632fdab4dcf0951d6cdf6fd507fc4793f63944fdba66ed2c83e"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT  007-2013-ANA-DGCRHJJOS_MONITOREO LAGO TITICACA BAHIA PUNO ABRIL 2013_CUT 83735-2013.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT  007-2013-ANA-DGCRHJJOS_MONITOREO LAGO TITICACA BAHIA PUNO ABRIL 2013_CUT 83735-2013.pdf",
+      "bytes": 62923812,
+      "sha256": "4c40c1c80fc813fa748aa50a03066bbe054eccd866a2b781420fb9b79ae1cd2a"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT  018-2014-ANA-DGCRH-GOCRH_MONITOREO LAGO TITICACA-PERU MARZO 2014_CUT 139879 -2014.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT  018-2014-ANA-DGCRH-GOCRH_MONITOREO LAGO TITICACA-PERU MARZO 2014_CUT 139879 -2014.pdf",
+      "bytes": 5842769,
+      "sha256": "6e85ea0c98c193d6aae1b860d51d0a025e36a8eb7129f43966038f690bda13b3"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT  039-2014-ANA-DGCRH-GOCRH_MONITOREO LAGO TITICACA OCTUBRE 2014_CUT 160150-2014.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT  039-2014-ANA-DGCRH-GOCRH_MONITOREO LAGO TITICACA OCTUBRE 2014_CUT 160150-2014.pdf",
+      "bytes": 13388455,
+      "sha256": "54102ecaf97987127a63afa1ddd5b54d7e9da0369a83fc99831ef1cee59ad573"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT  061-2014-ANA-VIG-EVALUACIÓN DEL LAGO TITICACA_CUT OCTUBRE 2013_CUT 87604-2014.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT  061-2014-ANA-VIG-EVALUACIÓN DEL LAGO TITICACA_CUT OCTUBRE 2013_CUT 87604-2014.pdf",
+      "bytes": 121951499,
+      "sha256": "fee16ab54b9d74d876f9a199019e62ff8bc777e6e162153b6d73501def771d95"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT 09-2019-ANA-AAA.TIT.RWAA_MONITOREO LAGO TITICACA NOVIEMBRE 2018_CUT 35843-2019.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT 09-2019-ANA-AAA.TIT.RWAA_MONITOREO LAGO TITICACA NOVIEMBRE 2018_CUT 35843-2019.pdf",
+      "bytes": 107229184,
+      "sha256": "ad00ede6dc6b2f8fac4246eab0556f49747a3468481d56edd7ce27f4fd031db8"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT 132-2016-ANA-AAA-SDGCRH.TIT_MONITOREO LAGO TITICACA ABRIL 2016_CUT 166824-2016.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT 132-2016-ANA-AAA-SDGCRH.TIT_MONITOREO LAGO TITICACA ABRIL 2016_CUT 166824-2016.pdf",
+      "bytes": 32642222,
+      "sha256": "783803c0e871265c79db10ec14b76fabb332cfba813e56a7605d62285f851ed8"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT 16-2016-ANA-AAA-SDGCRH.TIT_MONITOREO LAGO TITICACA_CUT OCTUBRE 2015_CUT 194279-2015.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT 16-2016-ANA-AAA-SDGCRH.TIT_MONITOREO LAGO TITICACA_CUT OCTUBRE 2015_CUT 194279-2015.pdf",
+      "bytes": 16893670,
+      "sha256": "92b2f0fa6ccd77da2a5adfc123ddec2af370352e101c39920f5a7e2d07d10d29"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT 179-2017-ANA.AAA.SDGRCH.TIT_MONITOREO LAGO TITICACA NOVIEMBRE 2017_CUT 217194-2017.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT 179-2017-ANA.AAA.SDGRCH.TIT_MONITOREO LAGO TITICACA NOVIEMBRE 2017_CUT 217194-2017.pdf",
+      "bytes": 58524844,
+      "sha256": "5a82fe61eef3a790570966b28405df4e5af6dd82dcfa17bcc965401b3561ebe8"
+    },
+    {
+      "ruta_original": "data_ANA_AAA/IT 42-2018-ANA-AAA.TIT.RWAA_MONITOREO LAGO TITICACA JULIO 2018_CUT 170890-2019.pdf",
+      "ruta_actual": "data/raw/ana-aaa/IT 42-2018-ANA-AAA.TIT.RWAA_MONITOREO LAGO TITICACA JULIO 2018_CUT 170890-2019.pdf",
+      "bytes": 43627043,
+      "sha256": "741de2f58bc55746b4fb161cc1f4179ffded6349b5baa2f373f3a8af7c0d47fd"
+    },
+    {
+      "ruta_original": "data_ATA/12. Caracterización General e Hidrologica de la Cuenca de Aporte al Lago Titicaca-Peru_2_compressed.pdf",
+      "ruta_actual": "data/raw/ata/12. Caracterización General e Hidrologica de la Cuenca de Aporte al Lago Titicaca-Peru_2_compressed.pdf",
+      "bytes": 1687666,
+      "sha256": "ba1b893bbc89826c1d85dd53b39cb7924ff12e24928d6328ac9fb3626fa410fe"
+    },
+    {
+      "ruta_original": "data_ATA/2.-BATIMETRIA-ESCALA-250000_compressed.pdf",
+      "ruta_actual": "data/raw/ata/2.-BATIMETRIA-ESCALA-250000_compressed.pdf",
+      "bytes": 1578074,
+      "sha256": "c3bf7fe0b86c9964393eaa95e83f7a6948c7e5739023cae1dbbf70b139a64657"
+    },
+    {
+      "ruta_original": "data_inei/censo-2025.png",
+      "ruta_actual": "data/raw/inei/censo-2025.png",
+      "bytes": 132539,
+      "sha256": "85416542ea667ae90e00085b2afb51e4c9bc59acf20f1880bdd8772acb0cd528"
+    },
+    {
+      "ruta_original": "docs-proyecto-investigacion/Modelo PROYECTO.pdf",
+      "ruta_actual": "docs/proyecto-investigacion/Modelo PROYECTO.pdf",
+      "bytes": 1298464,
+      "sha256": "163039f4ec23630ede1fa55d8cc762f9b4d00e6c3d25685c719744b7368e432e"
+    },
+    {
+      "ruta_original": "delimitacion-bahia-puno/image.png",
+      "ruta_actual": "docs/area-estudio/image.png",
+      "bytes": 531769,
+      "sha256": "df45844a7e1f5146b3cc4c48e514fc3d34e7376a83227aac4fc8da4e2834dacd"
+    }
+  ]
+}
