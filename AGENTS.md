@@ -2,17 +2,19 @@
 
 ## Lectura inicial
 
-Leer este archivo, [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md), `README.md`, `data/README.md` y el estado de Git antes de trabajar. Contexto actualizado el **17 de octubre de 2026**. Actualizarlo con decisiones y resultados confirmados; distinguir pendientes de decisiones tomadas.
+Leer este archivo, [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md), `README.md`, `data/README.md` y el estado de Git antes de trabajar. Contexto actualizado el **18 de octubre de 2026**. Actualizarlo con decisiones y resultados confirmados; distinguir pendientes de decisiones tomadas.
 
 ## Decisiones y alcance
 
 - Investigación: GNN espacio-temporal para predecir concentración de clorofila-a en el lago Titicaca, Puno.
-- Periodo confirmado por el usuario: **2000–2025 inclusive**.
+- Periodo general previo y meteorología: **2000–2025 inclusive**. Nueva decisión: adquisición satelital de esta etapa exclusivamente Copernicus Sentinel-2 L2A, **2015-07-01 a 2026-09-30 inclusive**, configurada en `satellite.start_date/end_date`. Landsat, GEE y Planetary Computer quedan fuera del flujo actual. No extender meteorología ni el protocolo de entrenamiento implícitamente.
 - Comparadores: XGBoost y LSTM. Métricas: RMSE, MAE y R² con datos, particiones y horizontes comunes.
 - Área pendiente: `docs/area-estudio/image.png` muestra diez bahías/puntos del sector peruano. Falta confirmar todas las bahías o solamente Puno y obtener polígono georreferenciado. No asumir que la línea discontinua del mapa delimita el estudio.
 - Arquitectura acordada: `gnn-platform`, con este repositorio como raíz y futuro paquete `src/gnn_platform/`. No crear otra raíz anidada.
 - Crear archivos y carpetas solo con contenido real. No añadir `.gitkeep`, módulos o notebooks vacíos, configuraciones ficticias ni dependencias sin uso.
-- La autorización actual cubre organización y documentación. El usuario pidió previamente evaluar sin implementar código científico; esperar una instrucción posterior para implementarlo.
+- El usuario autorizó después implementar y corregir la adquisición meteorológica y satelital para 2000–2025. También pidió simplificar el código, usar comentarios claros y ejecutar llamadas explícitas editables en main(). No se han autorizado entrenamientos ni despliegues en esta etapa.
+- Preferencia de estilo: comentarios `#` breves y comprensibles, sin docstrings explicativos extensos ni validaciones redundantes. Conservar controles de integridad de archivos, unidades, cobertura y entradas externas.
+- Antes de cambiar la arquitectura, explicar al usuario el motivo y el antes/después. La extensión `__main__.py` se comunicó para ejecutar el paquete sin efectos secundarios al importarlo.
 - Comunicarse y documentar en español, conservando los nombres técnicos acordados.
 
 ## Fuentes y reorganización
@@ -71,4 +73,54 @@ Hallazgos:
 
 La referencia de estructura es [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): contiene el árbol completo aprobado y las reglas de implementación. Seguir sus rutas y responsabilidades en cada tarea futura. `README.md` describe el estado materializado; no confundir el árbol objetivo con funcionalidad existente.
 
-Antes de implementar, identificar las rutas correspondientes a la tarea. Al finalizar, actualizar aquí decisiones, verificaciones y pendientes, y actualizar `README.md` si cambia el estado ejecutable. Si cambia la estructura, documentar el motivo en `docs/ARQUITECTURA.md`; consultar cambios sustanciales con el usuario. Crear solo contenido funcional autorizado. Actualmente no hay instalación, entrenamiento ni servicio ejecutable.
+Antes de implementar, identificar las rutas correspondientes a la tarea. Al finalizar, actualizar aquí decisiones, verificaciones y pendientes, y actualizar `README.md` si cambia el estado ejecutable. Si cambia la estructura, explicar primero el motivo y el antes/después, y registrarlo en `docs/ARQUITECTURA.md`. Crear solo contenido funcional autorizado.
+
+## Implementación actual de adquisición
+
+- El usuario aprobó reemplazar los módulos de proveedores agrupados por carpetas de fuente: `src/data-satelital/`, `src/data-ERA5-Land/` y `src/data-open-meteo/`. Cada una tiene un `00_pipeline.py` ejecutable y sus pasos en archivos separados; no volver a concentrarlos en un archivo único.
+- El orquestador se renombró a `src/gnn_platform/pipelines/acquire_data_pipeline.py`. Ejecuta explícitamente los tres `00_pipeline.py`, en orden satélite → ERA5-Land → Open-Meteo, usando `subprocess.run`, `sys.executable` y `check=True`. Es un ejecutor breve, sin limpieza, selección por terminal, lista de despacho ni planificación.
+- Para omitir una fuente, comentar mensaje y llamada en el orquestador. Para omitir un paso interno, editar el pipeline de esa fuente. Al fallar un proceso se detiene toda la secuencia.
+- Entradas: `python -m gnn_platform`, `gnn-acquire` y `scripts/acquire_data.py`. El antiguo nombre `prepare_pipeline.py` y la entrada `gnn-prepare` se retiraron. `__init__.py` no debe ejecutar descargas al importar.
+- Los archivos de cada fuente llevan prefijos numéricos: `00_pipeline.py` es la entrada; satélite y ERA5-Land usan `01_autenticacion.py`, `02_descarga.py` y `03_validacion.py`. Satélite añade `04_preprocesamiento.py`. Su autenticación ahora obtiene tokens CDSE desde `.env`, y descarga productos SAFE ZIP completos mediante OData. Open-Meteo público no necesita autenticación: usa `01_descarga.py`, `02_validacion.py` y `03_procesamiento.py`. Mantener esta numeración en cambios futuros y actualizar sus referencias; los imports locales utilizan `import_module`.
+- Los nombres con guiones corresponden a programas independientes, no a imports escritos como `import data-satelital`. Cada proceso utiliza imports locales; no cargarlos juntos en un mismo intérprete de producción. Los servicios compartidos siguen en `gnn_platform/shared/configuration.py`, `http_client.py`, `storage.py` y `validation.py`.
+- `pyproject.toml` y `uv.lock` declaran la instalación y extras `cds` / `satellite`. El paquete incluye los scripts de las tres fuentes; se comprobó la construcción del wheel. El uso habitual es el checkout con `uv sync --locked --all-extras`.
+- Configuración: periodo 2000–2025 en `configs/dataset/titicaca.yaml`, AOI y puntos todavía pendientes. Open-Meteo carga los puntos con `prepare_context(load_points=True)`; satélite y CDS solo necesitan el AOI. No presentar la zona de pruebas como delimitación aprobada.
+- Persistencia: originales en `data/raw/`, sidecars de solicitud/SHA-256, validación previa y reanudación sin sobrescribir. Open-Meteo genera CSV mensuales en `data/interim/open-meteo/`, conserva nulos y registra la procedencia del JSON diario.
+- Fuentes activas: Sentinel-2 L2A por Copernicus OData (2015-07 a 2026-09), ERA5-Land mensual por CDS y Open-Meteo fijado en ERA5 (ambos 2000–2025). No usar NDCI como concentración calibrada. `python-dotenv` carga solo las credenciales satelitales y respeta variables exportadas; se retiró la dependencia planetary-computer.
+- El pipeline satelital consulta y descarga originales. Las utilidades de máscaras e índices no se aplican todavía a escenas completas: faltan malla, recorte, compuestos y armonización. No afirmar cobertura de agua válida para 312 meses.
+- Se comprobaron respuestas reales de Open-Meteo para dos días de enero de 2000 y catálogos satelitales de una pequeña zona temporal. El validador NetCDF se probó con un año del archivo real del MVP sin modificarlo. No se descargaron bandas ni se solicitó CDS autenticado durante esas comprobaciones.
+- Detalles en `docs/ADQUISICION.md`. Verificar ambas suites (`tests/unit/` y `tests/integration/`) tras cambios. Sus pruebas de adquisición usan mocks o configuración temporal y no deben descargar datos ni depender del AOI personal del usuario.
+- Verificación previa de la reorganización: 29 pruebas unitarias y 8 de integración local pasaron. Se verificaron sintaxis, enlaces, ausencia de carpetas vacías y presencia de las tres fuentes y el nuevo punto de entrada en el wheel. No se ejecutaron descargas reales ni se modificaron originales.
+- Próximo trabajo: confirmar geometría y ubicaciones, ejecutar inventario real y decidir procesamiento espacial/temporal. No hay grafos, modelos entrenados ni servicio de inferencia.
+
+- Renombrado autorizado: los cuatro servicios comunes están en `src/gnn_platform/shared/` y se importan desde `gnn_platform.shared`. La antigua carpeta de código `src/gnn_platform/data/` fue retirada; no recrearla como alias. La carpeta raíz `data/` continúa siendo el almacenamiento de datos y no cambia.
+
+## Cambio de acceso satelital del 18/10/2026
+
+Se reemplazaron la firma Azure y el acceso Planetary Computer por catálogo OData público y descarga autenticada CDSE de SAFE ZIP. No se añadieron archivos ni carpetas de proveedores: se mantienen los cinco módulos numerados. Los datos anteriores permanecen intactos; el nuevo destino es `data/raw/satellite/copernicus/sentinel-2-l2a/`. El catálogo conserva productos por UUID y sus versiones, sin decidir todavía deduplicación por adquisición.
+
+`max_download_scenes` limita productos completos antes de autenticar. Los ZIP se validan por identidad SAFE, metadatos L2A, presencia de JP2 y CRC; SHA-256 local para reanudación. No comparar automáticamente el ZIP generado por `$value` con el tamaño/checksum del objeto del catálogo. La renovación del token se realiza antes de cada producto si expiró; no es reanudación de transferencias. No se ha comprobado acceso autenticado real ni cobertura del AOI.
+
+Verificación del cambio Copernicus: 34 pruebas unitarias y 8 de integración local; adquisición y renovación de tokens simuladas, descarga ZIP simulada, reanudación sin nueva autenticación y ausencia de tokens en sidecars. Sin descargas reales ni comprobación de credenciales contra CDSE.
+
+## Base mensual y experimentos E1–E4 autorizados
+
+- Protocolo en `docs/EXPERIMENTOS.md`: E1 NDCI+meteorología; E2 NDCI+MCI+2BDA+meteorología; E3 bandas+meteorología; E4 bandas+índices+meteorología. El usuario autorizó documentar y preparar el piloto antes de procesar los 135 meses. No entrenar ni afirmar un ganador.
+- Nuevos originales y catálogos organizados por mes UTC: `data/raw/satellite/copernicus/sentinel-2-l2a/<AAAA>/<MM>/`. No mover datos anteriores. Los intervalos satelitales ahora son mensuales, no anuales.
+- `preprocessing/monthly_composites.py` implementa mejor adquisición, mediana por banda y medoide exacto (mínima suma de distancias euclídeas). Empates por cobertura de la escena y orden cronológico; misma máscara multibanda, nulos y conteos comunes.
+- `preprocessing/monthly_pilot.py` requiere GeoTIFF BOA ya corregidos/enmascarados/alineados y manifiesto real de un mes. Guarda bandas, conteos, mapa de índices de origen y resumen con sidecars. No corrige DN, lee SAFE ni reproyecta automáticamente. El piloto usa memoria y se limita a recortes pequeños.
+- `pipelines/monthly_pilot_pipeline.py`: lectura → mejor adquisición → mediana → medoide, con llamadas explícitas editables. No se integra a la descarga. Rutas MANIFEST/OUTPUT editables; sin selección por terminal.
+- Banda B06 necesaria para MCI; propuesta de base E3: B02/B03/B04/B05/B06/B07/B08/B8A/B11/B12 a 20 m. Lista/malla finales y fórmula 2BDA por cerrar antes de entrenar. Si 2BDA=B05/B04, no aporta información espectral independiente de NDCI. No mezclar índices compuestos por escena con índices calculados después de componer bandas.
+- Pendientes del piloto real: polígono, máscara acuática y escenas preparadas con versiones resueltas; se solicitó al usuario el AOI. Pendientes de E1–E4: etiquetas, producto meteorológico, 2026, nodos y protocolo temporal. No usar datos del mes posterior a la fecha de emisión.
+- Verificación: 44 pruebas unitarias y 11 de integración local pasaron con archivos temporales. El piloto de código no es evidencia empírica del Titicaca; no se hicieron descargas ni entrenamientos.
+
+## Referencia costera RD 862-2019 para dibujar el AOI
+
+- El usuario solicitó un script copiable a GEE en `docs/area-estudio/` basado en `rd-0862-2019.pdf`. Se revisaron las seis páginas escaneadas visualmente. No contienen un polígono cerrado de toda la bahía ni los planos citados T-1/T-2/T-3/T-4/DT-1.
+- `docs/area-estudio/delimitar_bahia_puno_gee.js` transcribe 102 hitos LMACO 3810.22 de páginas 3–4 y 24 hitos A1–A24 LMACO 3810.23 de página 5. UTM WGS84 zona 19S (`EPSG:32719`). Las uniones abiertas en orden de tabla son orientativas, no la línea oficial completa. No cerrarlas automáticamente como AOI.
+- Incluye dibujo manual y creación explícita de tarea GeoJSON, con metadatos de propuesta pendiente de revisión. No se descargan imágenes, no se configura un AOI definitivo y GEE no se incorpora como proveedor de adquisición. Instrucciones y limitaciones en `docs/area-estudio/README.md`.
+- Verificados los 126 puntos contra la columna geográfica impresa con PROJ: diferencia máxima 0.0005 segundos de arco. Sintaxis y lógica UI comprobadas localmente con sustitutos; no se ejecutó en GEE autenticado. Se conserva el PDF original y la política Git de esta carpeta local.
+
+## Revisión previa a commits del 18/10/2026
+
+Se revisaron código, configuración, documentación y exclusiones Git. Se corrigió la detección de fechas de adquisición equivalentes (`Z`/`+00:00`) del piloto y se añadió una regresión. Verificación actual: 44 pruebas unitarias y 12 de integración, con todos los extras instalados. Los límites científicos y de disponibilidad documentados siguen pendientes; no se probó autenticación real ni se descargaron datos. `.env`, originales y `docs/area-estudio/` permanecen ignorados; no forzar su inclusión en commits.

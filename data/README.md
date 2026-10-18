@@ -29,3 +29,13 @@ Los manifiestos son versionables; `raw/` permanece local. Añadir proveedor, URL
 - Revisar horarios y definición de acumulación antes de agregar precipitación.
 - Ajustar normalización e imputación con entrenamiento y reservar validación/prueba cronológicas.
 - Crear `interim/`, `processed/` y `graphs/` solo con productos reales y trazables.
+
+## Productos de adquisición
+
+La adquisición satelital actual conserva productos Copernicus Sentinel-2 L2A de julio de 2015 a septiembre de 2026 bajo `raw/satellite/copernicus/sentinel-2-l2a/`, como SAFE ZIP originales. Las descargas antiguas de otros proveedores no se modifican. Los tres pipelines conservan los originales nuevos en `raw/satellite/`, `raw/era5-land/` y `raw/open-meteo/`, con metadatos y SHA-256. Las carpetas se crean al obtener contenido. Open-Meteo genera resúmenes mensuales derivados en `interim/open-meteo/`; los meses incompletos mantienen un resultado faltante por variable y un conteo de días válidos. Los originales nunca se sobrescriben con esos resúmenes.
+
+## Organización mensual satelital
+
+Las nuevas descargas se guardan en `raw/satellite/copernicus/sentinel-2-l2a/<AAAA>/<MM>/`, por fecha de adquisición UTC. Los catálogos mensuales van en una subcarpeta `<inicio>_<fin>/`. Los ZIP originales no se fusionan, remuestrean ni reemplazan por un compuesto. Los archivos previos conservan sus rutas.
+
+El piloto local lee reflectancias GeoTIFF preparadas y guarda bandas compuestas, conteos, procedencia y resúmenes en `interim/satellite/monthly-pilot/<AAAA>/<MM>/<metodo>/`. Cada salida conserva hashes de entrada y salida. Esos productos no son escenas originales ni etiquetas de concentración. No se han creado datos de investigación ficticios; las pruebas usan directorios temporales. Consultar [el protocolo](../docs/EXPERIMENTOS.md).

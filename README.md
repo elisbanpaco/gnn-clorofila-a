@@ -2,67 +2,102 @@
 
 Investigación para desarrollar un modelo espacio-temporal basado en GNN y compararlo con XGBoost y LSTM mediante RMSE, MAE y R².
 
-Periodo confirmado: **2000–2025, inclusive**. El área exacta está pendiente: la imagen proporcionada muestra diez bahías/puntos del sector peruano, mientras que la propuesta menciona la bahía de Puno. Falta un polígono georreferenciado aprobado.
+Periodo general de investigación y meteorología: **2000–2025, inclusive**. Para esta etapa, la adquisición satelital usa exclusivamente **Copernicus Sentinel-2 L2A, del 1 de julio de 2015 al 30 de septiembre de 2026**. Landsat y Google Earth Engine quedan pendientes. El área exacta está pendiente: la imagen proporcionada muestra diez bahías/puntos del sector peruano, mientras que la propuesta menciona la bahía de Puno. Falta un polígono georreferenciado aprobado.
 
 ## Estado actual
 
-El repositorio contiene fuentes originales y documentación. Todavía no tiene código científico, dependencias, modelos entrenados ni resultados propios. Se adopta la arquitectura `gnn-platform` usando este repositorio como raíz, sin otra carpeta contenedora. Cada directorio se creará con su primer contenido real, sin archivos vacíos ni `.gitkeep`.
+El repositorio contiene fuentes originales, documentación y un pipeline de adquisición meteorológica y satelital con llamadas explícitas a cada paso. Tiene dependencias declaradas y pruebas locales; todavía no tiene grafos, modelos entrenados ni resultados predictivos propios. Se adopta la arquitectura `gnn-platform` usando este repositorio como raíz, sin otra carpeta contenedora. Cada directorio se creará con su primer contenido real, sin archivos vacíos ni `.gitkeep`.
 
-## Estructura existente
+## Ejecución
 
-```text
-.
-├── AGENTS.md
-├── README.md
-├── .gitignore
-├── data/
-│   ├── README.md
-│   ├── manifests/
-│   │   └── inventario-originales.json
-│   └── raw/
-│       ├── ana/
-│       │   ├── data-hidrometrica/
-│       │   ├── data-pluviometricas/
-│       │   └── monitoreo-calidad-agua/
-│       ├── ana-aaa/
-│       ├── ata/
-│       └── inei/
-└── docs/
-    ├── ARQUITECTURA.md
-    ├── proyecto-investigacion/
-    │   └── Modelo PROYECTO.pdf
-    └── area-estudio/
-        └── image.png
+Configurar los periodos por fuente, polígono y puntos meteorológicos en [configs/dataset/titicaca.yaml](configs/dataset/titicaca.yaml). Los destinos y parámetros de red están en `configs/config.yaml`.
+
+El orquestador [acquire_data_pipeline.py](src/gnn_platform/pipelines/acquire_data_pipeline.py) ejecuta tres programas independientes con el mismo intérprete Python y se detiene si falla alguno:
+
+1. `src/data-satelital/00_pipeline.py`.
+2. `src/data-ERA5-Land/00_pipeline.py`.
+3. `src/data-open-meteo/00_pipeline.py`.
+
+Para omitir una fuente, comentar su mensaje y su llamada en el orquestador. Para omitir un paso interno, editar el `00_pipeline.py` de esa fuente. No hay selección por terminal, planificación ni limpieza automática.
+
+```bash
+uv sync --locked --all-extras
+
+# Ejecutar las tres fuentes.
+uv run --locked --all-extras python -m gnn_platform
+
+# Ejecutar una fuente de forma independiente.
+uv run --locked --all-extras python src/data-satelital/00_pipeline.py
+uv run --locked --all-extras python src/data-ERA5-Land/00_pipeline.py
+uv run --locked --all-extras python src/data-open-meteo/00_pipeline.py
 ```
 
-Los directorios locales de herramientas `.agents/`, `.codex/` y `.aws/` se conservan sin cambios.
+También están disponibles `gnn-acquire` y `scripts/acquire_data.py`. Las rutas se calculan desde el proyecto. El área definitiva sigue pendiente; sin el polígono configurado las fuentes se detienen antes de consultar proveedores.
 
-## Arquitectura futura acordada
+## Estructura existente de código
 
-El [árbol completo y las reglas de implementación](docs/ARQUITECTURA.md) son la referencia para futuras tareas. `AGENTS.md` indica a los agentes que lo lean antes de trabajar y mantengan actualizados contexto y estado al finalizar.
+```text
+src/
+├── data-satelital/
+│   ├── 00_pipeline.py
+│   ├── 01_autenticacion.py       # Token CDSE desde .env
+│   ├── 02_descarga.py            # Catálogo Copernicus y productos SAFE ZIP
+│   ├── 03_validacion.py          # Validación de SAFE ZIP y GeoTIFF
+│   └── 04_preprocesamiento.py    # Utilidades de calidad para bandas alineadas
+├── data-ERA5-Land/
+│   ├── 00_pipeline.py
+│   ├── 01_autenticacion.py       # Sesión CDS
+│   ├── 02_descarga.py            # Solicitudes mensuales por año
+│   └── 03_validacion.py          # Meses, unidades y NetCDF
+├── data-open-meteo/
+│   ├── 00_pipeline.py
+│   ├── 01_descarga.py            # Datos diarios por punto y año
+│   ├── 02_validacion.py          # Fechas, unidades y valores
+│   └── 03_procesamiento.py       # Resúmenes mensuales con cobertura
+└── gnn_platform/
+    ├── __init__.py
+    ├── __main__.py
+    ├── shared/
+    │   ├── configuration.py
+    │   ├── http_client.py
+    │   ├── storage.py
+    │   └── validation.py      # Reglas comunes de geometría y fechas
+    ├── preprocessing/
+    │   ├── monthly_composites.py
+    │   └── monthly_pilot.py
+    └── pipelines/
+        ├── acquire_data_pipeline.py
+        └── monthly_pilot_pipeline.py
+```
 
-Los siguientes destinos se crearán progresivamente; **aún no existen**:
+La raíz conserva `configs/`, `data/`, `docs/`, `tests/`, `scripts/`, `pyproject.toml`, `uv.lock` y `.env.example`. Los originales permanecen en `data/raw/`; los resúmenes generados por Open-Meteo se guardan en `data/interim/`. No se guardan datasets dentro de `src/`.
 
-| Destino | Responsabilidad |
-| --- | --- |
-| `configs/` | YAML general, dataset Titicaca, grafos kNN/radio, modelos, entrenamiento y experimentos |
-| `data/interim/`, `data/processed/`, `data/graphs/` | Transformaciones intermedias, datos preparados y grafos |
-| `src/gnn_platform/data/` | Ingesta, preprocesamiento, validación y datasets |
-| `src/gnn_platform/graphs/` | Nodos, aristas, construcción, validación y particiones |
-| `src/gnn_platform/models/` | Modelo base, GCN, GAT, GraphSAGE, GIN y fábrica |
-| `src/gnn_platform/training/` | Entrenamiento, pérdidas, optimizadores, callbacks y checkpoints |
-| `src/gnn_platform/evaluation/` | Evaluación, métricas, explicación y visualización |
-| `src/gnn_platform/pipelines/` | Preparación, entrenamiento e inferencia |
-| `src/gnn_platform/tracking/` | Seguimiento de experimentos con MLflow |
-| `src/gnn_platform/inference/` | Carga de modelos y predicción |
-| `src/gnn_platform/utils/` | Registro, semillas y dispositivo |
-| `scripts/` | Preparación, grafos, entrenamiento, evaluación, ajuste y predicción |
-| `experiments/`, `notebooks/` | Protocolos y exploración de experimentos reales |
-| `artifacts/` | Checkpoints, predicciones e informes generados |
-| `tests/` | Validaciones unitarias y de integración |
-| `api/`, `deployment/`, `.github/workflows/` | Servicio FastAPI, despliegue y automatización |
+Los directorios locales `.agents/`, `.codex/` y `.aws/` se conservan sin cambios. No se crean carpetas o módulos futuros vacíos.
 
-`pyproject.toml`, `uv.lock`, `Makefile` y `.env.example` se incorporarán con dependencias, comandos y variables reales. Las variantes de GNN requieren definir también el componente temporal. Se conservarán los comparadores XGBoost y LSTM del proyecto de investigación.
+## Arquitectura y verificación
+
+El [árbol objetivo y el antes/después](docs/ARQUITECTURA.md) registran la organización acordada. Cada fuente contiene sus pasos reales; los módulos compartidos evitan duplicar configuración, HTTP y almacenamiento. Los procesos separados permiten usar los nombres de carpetas solicitados y aíslan importaciones locales. Los módulos numerados se cargan con `import_module`, porque una sentencia `import` convencional no admite nombres que comiencen por un número.
+
+Consultar [docs/ADQUISICION.md](docs/ADQUISICION.md) para credenciales, unidades y límites científicos. El pipeline satelital carga las credenciales del `.env` local, consulta el catálogo público OData y descarga productos originales SAFE en ZIP. Las fechas satelitales están en `satellite.start_date` y `satellite.end_date`; las fechas generales continúan controlando meteorología. La preparación de escenas SAFE (escala, calidad, recorte y malla) sigue pendiente. Hay un piloto local de composición sobre GeoTIFF ya preparados; no se conecta automáticamente a la descarga.
+
+Para verificar localmente sin consultar proveedores:
+
+```bash
+uv run --locked --all-extras python -m unittest discover -s tests/unit -v
+uv run --locked --all-extras python -m unittest discover -s tests/integration -v
+```
+
+## Piloto mensual y experimentos
+
+El [protocolo E1–E4](docs/EXPERIMENTOS.md) distingue originales, bandas mensuales e índices. Las nuevas descargas Copernicus se agrupan por año y mes de adquisición. Se comparan mejor adquisición, mediana por banda y medoide exacto sin elegir un ganador todavía.
+
+[monthly_pilot_pipeline.py](src/gnn_platform/pipelines/monthly_pilot_pipeline.py) ejecuta la comparación local con pasos explícitos. Requiere un manifiesto real de escenas de un mes, con reflectancias corregidas/enmascaradas y GeoTIFF alineados. No descarga ni prepara automáticamente los SAFE.
+
+```bash
+uv run --locked --all-extras python -m gnn_platform.pipelines.monthly_pilot_pipeline
+```
+
+El manifiesto predeterminado es `data/interim/satellite/pilot/manifest.json`; sus requisitos están en el protocolo. La ruta se edita en el ejecutor. El piloto real espera el AOI y las escenas preparadas. Solo se ha verificado el código con datos controlados; no se han ejecutado E1–E4 ni generado resultados científicos.
 
 ## Fuentes y continuidad
 
@@ -71,6 +106,7 @@ Los siguientes destinos se crearán progresivamente; **aún no existen**:
 - [Inventario de originales](data/manifests/inventario-originales.json): rutas anteriores y actuales, tamaños y SHA-256 verificados al reorganizar.
 - [Propuesta de investigación](<docs/proyecto-investigacion/Modelo PROYECTO.pdf>).
 - [Imagen del ámbito geográfico](docs/area-estudio/image.png).
+- [Herramienta local para dibujar el AOI en GEE](docs/area-estudio/delimitar_bahia_puno_gee.js): hitos costeros de la RD 862-2019, no perímetro completo de la bahía. Uso y límites en [la nota del área](docs/area-estudio/README.md); el polígono sigue pendiente de revisión.
 
 Los datos de `data/raw/` y la imagen de `docs/area-estudio/` permanecen locales e ignorados por Git. Una clonación no los incluye. Por indicación del usuario, `docs/proyecto-investigacion/` es versionable, incluido `Modelo PROYECTO.pdf`. El inventario permite identificar los originales, pero todavía no permite descargarlos automáticamente: faltan metadatos de adquisición, URL y licencias en varios casos. Versionar documentación, manifiestos, código y configuraciones sin secretos. No hay licencia de código declarada; verificar condiciones de redistribución antes de publicar fuentes.
 
@@ -78,8 +114,8 @@ Los datos de `data/raw/` y la imagen de `docs/area-estudio/` permanecen locales 
 
 1. Confirmar el área y obtener su polígono.
 2. Inventariar etiquetas de clorofila-a con fechas, coordenadas, unidades, métodos y límites de cuantificación.
-3. Resolver cobertura satelital compatible para 2000–2025.
+3. Ejecutar el inventario Copernicus con el AOI confirmado y evaluar cobertura útil para julio de 2015–septiembre de 2026.
 4. Definir frecuencia, ventanas, horizontes, particiones cronológicas y reglas de calidad.
 5. Implementar progresivamente con datos y decisiones verificadas.
 
-No hay comandos de instalación ni entrenamiento disponibles todavía. El MVP anterior sigue como referencia externa, sin copiar código, datos ni artefactos a este repositorio.
+Hay un ejecutor de adquisición; el entrenamiento sigue pendiente. El MVP anterior se conserva como referencia externa y no fue modificado.
