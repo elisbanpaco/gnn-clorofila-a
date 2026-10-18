@@ -1,0 +1,7 @@
+dataset: dataset/titicaca.yaml
+output_root: ../data/raw
+http:
+  retries: 4
+  backoff_seconds: 1
+  connect_timeout_seconds: 15
+  read_timeout_seconds: 120

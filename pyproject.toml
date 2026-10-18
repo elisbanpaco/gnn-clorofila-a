@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gnn-platform"
+version = "0.1.0"
+description = "Adquisición trazable de datos para clorofila-a en el Titicaca"
+requires-python = ">=3.11,<3.15"
+dependencies = ["requests>=2.32.4,<3", "PyYAML>=6.0.2,<7", "shapely>=2.1,<3", "numpy>=2.2,<3", "python-dotenv>=1.0,<2"]
+
+[project.optional-dependencies]
+cds = ["cdsapi>=0.7.6,<0.8", "xarray>=2025.1", "h5netcdf>=1.6", "h5py>=3.13"]
+satellite = ["rasterio>=1.4,<2"]
+
+[project.scripts]
+gnn-acquire = "gnn_platform.pipelines.acquire_data_pipeline:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gnn_platform", "src/data-satelital", "src/data-ERA5-Land", "src/data-open-meteo"]

@@ -1,0 +1,36 @@
+name: titicaca
+start_date: "2000-01-01"
+end_date: "2025-12-31"
+# Ruta al polígono confirmado, relativa a este YAML.
+aoi_geojson: null
+# GeoJSON FeatureCollection con Points e identificador properties.id.
+meteorology_points_geojson: null
+open_meteo:
+  model: era5
+  timezone: UTC
+  daily_variables:
+    - temperature_2m_mean
+    - relative_humidity_2m_mean
+    - wind_speed_10m_mean
+    - cloud_cover_mean
+    - precipitation_sum
+    - shortwave_radiation_sum
+era5_land:
+  dataset: reanalysis-era5-land-monthly-means
+  variables:
+    - 2m_temperature
+    - total_precipitation
+    - surface_solar_radiation_downwards
+    - 10m_u_component_of_wind
+    - 10m_v_component_of_wind
+satellite:
+  provider: copernicus
+  collection: sentinel-2-l2a
+  product_type: S2MSI2A
+  start_date: "2015-07-01"
+  end_date: "2026-09-30"
+  max_catalog_items: 10000
+  # Máximo de productos SAFE completos, no de bandas.
+  max_download_scenes: 1
+  # La nubosidad global no sustituye la evaluación de píxeles de agua.
+  max_scene_cloud_percent: 100
