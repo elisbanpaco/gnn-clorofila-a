@@ -1,0 +1,19 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "bahia_interior_puno",
+        "name": "Centroide Bahia Interior de Puno"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -69.992645,
+          -15.838449
+        ]
+      }
+    }
+  ]
+}

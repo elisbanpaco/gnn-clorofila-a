@@ -2,9 +2,9 @@ name: titicaca
 start_date: "2000-01-01"
 end_date: "2025-12-31"
 # Ruta al polígono confirmado, relativa a este YAML.
-aoi_geojson: null
+aoi_geojson: ../../data/geojson-lago-titicaca/GEOJSON-TITICACA.geojson
 # GeoJSON FeatureCollection con Points e identificador properties.id.
-meteorology_points_geojson: null
+meteorology_points_geojson: ../../data/geojson-lago-titicaca/METEOROLOGIA-PUNTOS.geojson
 open_meteo:
   model: era5
   timezone: UTC
