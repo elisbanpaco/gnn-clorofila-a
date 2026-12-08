@@ -20,7 +20,12 @@
 /lightning_logs/
 /tmp/
 /temp/
+.tmp/
 *.log
+*.pt
+*.pth
+*.ckpt
+*.SAFE.zip
 
 # Python: entornos, bytecode, compilación y herramientas de calidad.
 .venv/
