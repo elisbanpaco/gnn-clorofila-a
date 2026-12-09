@@ -6,7 +6,7 @@ Periodo general de investigación y meteorología: **2000–2025, inclusive**. P
 
 ## Estado actual
 
-El repositorio contiene fuentes originales, documentación y un pipeline de adquisición meteorológica y satelital con llamadas explícitas a cada paso. Tiene dependencias declaradas y pruebas locales; todavía no tiene grafos, modelos entrenados ni resultados predictivos propios. Se adopta la arquitectura `gnn-platform` usando este repositorio como raíz, sin otra carpeta contenedora. Cada directorio se creará con su primer contenido real, sin archivos vacíos ni `.gitkeep`.
+El repositorio incluye adquisición por fuente, compuestos mensuales Sentinel-2 L2A (mediana sobre hasta 3 escenas despejadas por mes con el polígono de la Bahía Interior de Puno), construcción de grafos espacio-temporales (`264` nodos de `200×200 m`, `22` variables por nodo y `4` atributos físicos por arista), entrenamiento comparativo de 5 modelos de Deep Learning (`LSTM`, `GRU`, `TCN`, `ST-GCN` y `Phys-ST-GATv2`), capa de inferencia en CPU y aplicación interactiva en `app/main.py` sobre el conjunto de prueba (`2024-07` a `2025-12`). El objetivo actual predice índices satelitales (`MCI`/`NDCI` como *proxies*); la calibración física en `mg/L` con campañas in situ de `data/raw/ana-aaa/` sigue pendiente.
 
 ## Ejecución
 
@@ -64,10 +64,45 @@ src/
     │   └── validation.py      # Reglas comunes de geometría y fechas
     ├── preprocessing/
     │   ├── monthly_composites.py
-    │   └── monthly_pilot.py
+    │   ├── monthly_pilot.py
+    │   └── safe_extractor.py
+    ├── graphs/
+    │   ├── node_builder.py
+    │   ├── edge_builder.py
+    │   ├── graph_builder.py
+    │   └── splits.py
+    ├── models/
+    │   ├── temporal.py        # LSTM, GRU, TCN
+    │   ├── gcn.py             # ST-GCN
+    │   ├── gat.py             # Phys-ST-GATv2 y Compact GNN-T
+    │   └── factory.py
+    ├── training/
+    │   └── trainer.py         # Huber Loss, AdamW, Cosine LR y soporte GPU
+    ├── evaluation/
+    │   └── metrics.py         # RMSE, MAE, R² y Persistencia
+    ├── inference/
+    │   ├── model_loader.py    # Carga de checkpoints .pt y split de TEST
+    │   └── predictor.py       # Inferencia por mes y métricas
     └── pipelines/
         ├── acquire_data_pipeline.py
-        └── monthly_pilot_pipeline.py
+        ├── monthly_clips_pipeline.py
+        ├── monthly_pilot_pipeline.py
+        └── train_pipeline.py
+app/
+└── main.py                    # App Streamlit de validación ciega en TEST (18 meses)
+```
+
+### Entrenamiento y aplicación interactiva
+
+```bash
+# Generar compuestos mensuales limpios (hasta 3 escenas despejadas por mes).
+uv run --locked --all-extras python -m gnn_platform.pipelines.monthly_clips_pipeline
+
+# Construir grafos (NDCI y MCI) y comparar los 5 modelos de Deep Learning.
+uv run --locked --all-extras python scripts/train.py
+
+# Abrir la app interactiva sobre el conjunto de TEST (2024-07 a 2025-12).
+uv run --locked --all-extras streamlit run app/main.py
 ```
 
 La raíz conserva `configs/`, `data/`, `docs/`, `tests/`, `scripts/`, `pyproject.toml`, `uv.lock` y `.env.example`. Los originales permanecen en `data/raw/`; los resúmenes generados por Open-Meteo se guardan en `data/interim/`. No se guardan datasets dentro de `src/`.

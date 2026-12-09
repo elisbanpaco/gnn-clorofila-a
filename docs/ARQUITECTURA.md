@@ -223,3 +223,7 @@ Antes: catálogos anuales y ZIP en `products/`; el paquete no tenía preparació
 Se añade `src/gnn_platform/preprocessing/monthly_composites.py` para los tres métodos y `monthly_pilot.py` para leer/escribir GeoTIFF alineados y trazabilidad. El ejecutor `pipelines/monthly_pilot_pipeline.py` llama explícitamente a lectura, mejor adquisición, mediana y medoide. El motivo es separar adquisición de preparación y reutilizar una base común para E1–E4. Se explicó el antes/después antes de implementarlo.
 
 El piloto es local y requiere reflectancias ya preparadas en una malla común. No se añade al orquestador de descargas ni se hace pasar por un lector SAFE terminado. La preparación geoespacial real y los índices siguen pendientes. El protocolo está en [EXPERIMENTOS.md](EXPERIMENTOS.md); no crear configuraciones de entrenamientos todavía ficticios.
+
+## Extensión aprobada: aplicación interactiva en `app/` e inferencia
+
+Para validar visualmente las predicciones sobre los 18 meses del conjunto de prueba (`2024-07` a `2025-12`) y comparar los 5 modelos de Deep Learning (`LSTM`, `GRU`, `TCN`, `ST-GCN`, `Phys-ST-GATv2`), se materializó `src/gnn_platform/inference/` (`model_loader.py`, `predictor.py`) y se añadió `app/main.py` (Streamlit + Plotly, extra opcional `app` en `pyproject.toml`). La app delega toda la carga y predicción en `gnn_platform.inference` sin duplicar lógica científica.
