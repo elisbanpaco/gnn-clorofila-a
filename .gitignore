@@ -78,3 +78,7 @@ Desktop.ini
 
 # Mantener versionables documentos, manifiestos, configuraciones,
 # archivos de bloqueo y reports/; evitar exclusiones globales por formato.
+
+
+# pruebas manuales
+assets/
