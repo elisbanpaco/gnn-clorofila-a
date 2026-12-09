@@ -43,7 +43,7 @@ def train_and_evaluate(
     weight_decay=1e-4,
     patience=20,
     loss_fn="huber",
-    huber_delta=0.15,
+    huber_delta=1.0,
     seed=42,
     device=None,
 ):
@@ -55,9 +55,18 @@ def train_and_evaluate(
     ea_t = torch.tensor(edge_attr, dtype=torch.float32, device=dev) if edge_attr is not None else None
     accepts_edges = "edge_index" in inspect.signature(model.forward).parameters
 
+    # Normalizar target solo con entrenamiento para estabilidad numérica (especialmente en MCI ~0.005).
+    y_tr_raw = splits["train"]["y"]
+    m_tr_raw = splits["train"]["mask"] & np.isfinite(y_tr_raw)
+    y_mean = float(np.mean(y_tr_raw[m_tr_raw])) if m_tr_raw.any() else 0.0
+    y_std = float(np.std(y_tr_raw[m_tr_raw])) if m_tr_raw.any() else 1.0
+    if y_std < 1e-6:
+        y_std = 1.0
+
     def to_tensors(split):
         x = torch.tensor(split["x"], dtype=torch.float32, device=dev)
-        y = torch.tensor(np.nan_to_num(split["y"], nan=0.0), dtype=torch.float32, device=dev)
+        y_norm = (np.nan_to_num(split["y"], nan=y_mean) - y_mean) / y_std
+        y = torch.tensor(y_norm, dtype=torch.float32, device=dev)
         m = torch.tensor(split["mask"], dtype=torch.bool, device=dev)
         return x, y, m
 
@@ -97,8 +106,8 @@ def train_and_evaluate(
 
     model.eval()
     with torch.no_grad():
-        pred_va_np = _forward(model, x_va, adj_t, ei_t, ea_t, accepts_edges).cpu().numpy()
-        pred_te_np = _forward(model, x_te, adj_t, ei_t, ea_t, accepts_edges).cpu().numpy()
+        pred_va_np = _forward(model, x_va, adj_t, ei_t, ea_t, accepts_edges).cpu().numpy() * y_std + y_mean
+        pred_te_np = _forward(model, x_te, adj_t, ei_t, ea_t, accepts_edges).cpu().numpy() * y_std + y_mean
 
     return {
         "best_val_loss": best_val,
