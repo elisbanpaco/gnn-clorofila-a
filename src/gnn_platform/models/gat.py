@@ -23,58 +23,73 @@ class EdgeAwareGATv2Layer(nn.Module):
         self.bias = nn.Parameter(torch.zeros(out_dim))
 
     def forward(self, x, adj_norm, edge_index=None, edge_attr=None):
-        # x: (B, W, N, F). Usa atención densa enmascarada sobre N (~230 nodos: rápido y exacto en GPU/CPU).
+        # Atención dispersa exacta GATv2 sobre las E aristas reales (usa ~35x menos memoria que N×N denso).
         b, w, n, _ = x.shape
         h_src = self.lin_src(x).view(b, w, n, self.heads, self.head_dim)
         h_dst = self.lin_dst(x).view(b, w, n, self.heads, self.head_dim)
 
-        # Máscara de adyacencia (incluye auto-conexiones) y sesgo opcional por atributos de arista.
-        mask = (adj_norm > 0).to(x.device)
-        mask = mask | torch.eye(n, dtype=torch.bool, device=x.device)
-        e_bias = None
-        if edge_index is not None and edge_attr is not None and edge_attr.numel() > 0:
-            e_emb = self.lin_edge(edge_attr).view(-1, self.heads, self.head_dim)
-            e_bias = torch.zeros((n, n, self.heads, self.head_dim), device=x.device, dtype=x.dtype)
-            e_bias[edge_index[0], edge_index[1]] = e_emb
+        if edge_index is None:
+            mask = (adj_norm > 0).to(x.device) | torch.eye(n, dtype=torch.bool, device=x.device)
+            src, dst = mask.nonzero(as_tuple=True)
+            e_emb = None
+        else:
+            # Añadir auto-conexiones con atributo cero para estabilidad de cada nodo.
+            self_idx = torch.arange(n, device=x.device, dtype=torch.long)
+            src = torch.cat([edge_index[0], self_idx], dim=0)
+            dst = torch.cat([edge_index[1], self_idx], dim=0)
+            if edge_attr is not None and edge_attr.numel() > 0:
+                zeros = torch.zeros((n, edge_attr.shape[1]), device=x.device, dtype=x.dtype)
+                ea_full = torch.cat([edge_attr, zeros], dim=0)
+                e_emb = self.lin_edge(ea_full).view(-1, self.heads, self.head_dim)
+            else:
+                e_emb = None
 
-        # e_{ij} = a^T LeakyReLU(W_src h_i + W_dst h_j + W_e e_{ij})
-        pair = h_src.unsqueeze(3) + h_dst.unsqueeze(2)  # (B, W, N_src, N_dst, H, D)
-        if e_bias is not None:
-            pair = pair + e_bias.unsqueeze(0).unsqueeze(0)
-        scores = (self.act(pair) * self.attn).sum(dim=-1)  # (B, W, N_src, N_dst, H)
-        scores = scores.masked_fill(~mask.view(1, 1, n, n, 1), -1e9)
-        alpha = self.drop(torch.softmax(scores, dim=2))  # normaliza sobre vecinos entrantes i -> j
+        # e_{ij} = a^T LeakyReLU(W_src h_i + W_dst h_j + W_e e_{ij}) solo sobre aristas activas E.
+        pair = h_src[:, :, src] + h_dst[:, :, dst]  # (B, W, E, H, D)
+        if e_emb is not None:
+            pair = pair + e_emb.view(1, 1, -1, self.heads, self.head_dim)
+        scores = (self.act(pair) * self.attn).sum(dim=-1)  # (B, W, E, H)
 
-        # Agregación ponderada por atención hacia cada nodo destino j.
-        out = torch.einsum("bwijh,bwihd->bwjhd", alpha, h_src).reshape(b, w, n, -1)
-        return out + self.bias
+        # Softmax disperso numéricamente estable agrupado por nodo destino dst.
+        scores = scores - scores.amax(dim=2, keepdim=True)
+        exp_s = torch.exp(scores)
+        denom = torch.zeros((b, w, n, self.heads), device=x.device, dtype=x.dtype)
+        denom.index_add_(2, dst, exp_s)
+        alpha = self.drop(exp_s / (denom[:, :, dst] + 1e-9))  # (B, W, E, H)
+
+        # Agregación ponderada por atención hacia cada nodo destino.
+        msg = alpha.unsqueeze(-1) * h_src[:, :, src]  # (B, W, E, H, D)
+        out = torch.zeros((b, w, n, self.heads, self.head_dim), device=x.device, dtype=x.dtype)
+        out.index_add_(2, dst, msg)
+        return out.reshape(b, w, n, -1) + self.bias
 
 
 class SpatioTemporalGATv2(nn.Module):
-    # Phys-ST-GATv2: 2x GATv2 condicionada por aristas físicas + TCN causal + proyección residual.
-    def __init__(self, in_features, hidden_dim=32, heads=4, edge_dim=4, dropout=0.2):
+    # Phys-ST-GATv2: 2x GATv2 condicionada por aristas físicas + LayerNorm + TCN causal + ancla residual exacta.
+    def __init__(self, in_features, hidden_dim=32, heads=4, edge_dim=4, dropout=0.25):
         super().__init__()
         self.gat1 = EdgeAwareGATv2Layer(in_features, hidden_dim, heads=heads, edge_dim=edge_dim, dropout=dropout)
+        self.norm1 = nn.LayerNorm(hidden_dim)
         self.gat2 = EdgeAwareGATv2Layer(hidden_dim, hidden_dim, heads=heads, edge_dim=edge_dim, dropout=dropout)
+        self.norm2 = nn.LayerNorm(hidden_dim)
         self.act = nn.ELU()
         self.drop = nn.Dropout(dropout)
         self.tcn1 = _CausalConvBlock(hidden_dim, hidden_dim, kernel_size=3, dilation=1, dropout=dropout)
         self.tcn2 = _CausalConvBlock(hidden_dim, hidden_dim, kernel_size=3, dilation=2, dropout=dropout)
         self.head = nn.Linear(hidden_dim, 1)
-        # Ancla residual sobre el último estado observado del objetivo (feature 0) para estabilizar la predicción.
-        self.res_proj = nn.Linear(1, 1)
+        # Escala residual pequeña inicial: arranca desde Persistencia exacta y aprende la corrección espacio-temporal.
+        self.res_scale = nn.Parameter(torch.tensor(0.1))
 
     def forward(self, x, adj_norm, edge_index=None, edge_attr=None):
         if adj_norm is None:
             raise ValueError("SpatioTemporalGATv2 requiere adj_norm.")
         b, w, n, _ = x.shape
-        h = self.drop(self.act(self.gat1(x, adj_norm, edge_index, edge_attr)))
-        h = self.act(self.gat2(h, adj_norm, edge_index, edge_attr)) + h
+        h = self.drop(self.act(self.norm1(self.gat1(x, adj_norm, edge_index, edge_attr))))
+        h = self.act(self.norm2(self.gat2(h, adj_norm, edge_index, edge_attr))) + h
         seq = h.permute(0, 2, 3, 1).reshape(b * n, -1, w)
         t_out = self.tcn2(self.tcn1(seq))
         delta = self.head(t_out[:, :, -1]).reshape(b, n)
-        base = self.res_proj(x[:, -1, :, 0:1]).squeeze(-1)
-        return base + delta
+        return x[:, -1, :, 0] + self.res_scale * delta
 
 
 class CompactGNNTransformer(nn.Module):
