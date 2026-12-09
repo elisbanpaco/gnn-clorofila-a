@@ -53,14 +53,17 @@ class ModelsAndPipelineTests(unittest.TestCase):
                 target=base,
                 observed=observed,
                 coords=coords,
+                edge_index=edges["edge_index"],
+                edge_attr=edges["edge_attr"],
                 adj_norm=edges["adj_norm"],
                 months=months,
             )
             report_path = root / "report.json"
             report = run_comparison(npz_path, report_path, window=4, horizon=1, hidden_dim=8, epochs=5, seed=7)
             self.assertTrue(report_path.is_file())
-            self.assertEqual(set(report["models"].keys()), {"persistence", "lstm", "gru", "tcn", "stgcn"})
-            for name in ("lstm", "gru", "tcn", "stgcn"):
+            expected = {"persistence", "lstm", "gru", "tcn", "stgcn", "stgat"}
+            self.assertEqual(set(report["models"].keys()), expected)
+            for name in ("lstm", "gru", "tcn", "stgcn", "stgat"):
                 self.assertIsNotNone(report["models"][name]["test"]["rmse"])
 
 
