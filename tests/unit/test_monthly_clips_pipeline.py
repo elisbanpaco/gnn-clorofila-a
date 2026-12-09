@@ -9,6 +9,7 @@ from gnn_platform.pipelines.monthly_clips_pipeline import (
     list_monthly_candidates,
     process_month,
     select_clearest_product,
+    select_top_products,
 )
 
 
@@ -30,6 +31,8 @@ class MonthlyClipsPipelineTests(unittest.TestCase):
         p_off = _product("00000000-0000-0000-0000-000000000004", "S2A_MSIL2A_20250702_T19LCC.SAFE", "2025-07-02T14:47:51Z", 0.0, online=False)
         best = select_clearest_product([p1, p3, p_off, p2])
         self.assertEqual(best["Id"], p2["Id"])
+        top = select_top_products([p1, p3, p_off, p2], max_scenes=2)
+        self.assertEqual([p["Id"] for p in top], [p2["Id"], p3["Id"]])
 
     def test_list_monthly_candidates_filters_range(self):
         with tempfile.TemporaryDirectory() as directory:
