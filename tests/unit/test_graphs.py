@@ -20,6 +20,7 @@ class GraphTests(unittest.TestCase):
         self.assertNotIn((0, 2), pairs)
         self.assertNotIn((1, 2), pairs)
         self.assertEqual(result["adj_norm"].shape, (3, 3))
+        self.assertEqual(result["edge_attr"].shape, (result["edge_index"].shape[1], 4))
 
     def test_scaler_uses_only_train_no_leakage(self):
         # Valores extremos en test (1000.0) no deben alterar la media/desviación de entrenamiento.

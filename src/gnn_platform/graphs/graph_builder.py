@@ -17,6 +17,7 @@ def build_and_save_graph(
     min_temporal_coverage=0.6,
     k=6,
     max_distance_m=1000.0,
+    target_index="ndci",
 ):
     nodes = build_nodes_from_clips(
         clips_index_path,
@@ -24,6 +25,7 @@ def build_and_save_graph(
         block_size=block_size,
         min_block_water_fraction=min_block_water_fraction,
         min_temporal_coverage=min_temporal_coverage,
+        target_index=target_index,
     )
     edges = build_spatial_edges(
         nodes["coords"],
@@ -31,6 +33,7 @@ def build_and_save_graph(
         max_distance_m=max_distance_m,
         grid_rc=nodes["grid_rc"],
         permanent_water=nodes["permanent_water"],
+        shore_dist=nodes["shore_dist"],
     )
 
     out = Path(output_dir).resolve()
@@ -43,14 +46,17 @@ def build_and_save_graph(
         observed=nodes["observed"],
         coords=nodes["coords"],
         grid_rc=nodes["grid_rc"],
+        shore_dist=nodes["shore_dist"],
         edge_index=edges["edge_index"],
         edge_weight=edges["edge_weight"],
+        edge_attr=edges["edge_attr"],
         adj_norm=edges["adj_norm"],
         months=np.array(nodes["months"]),
         feature_names=np.array(nodes["feature_names"]),
     )
     meta = {
         "graph_npz": str(npz_path),
+        "target_index": target_index,
         "crs": nodes["crs"],
         "num_months": len(nodes["months"]),
         "start_month": nodes["months"][0],

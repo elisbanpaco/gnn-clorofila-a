@@ -14,8 +14,8 @@ def _segment_stays_on_water(rc_a, rc_b, permanent_water, steps=12):
     return bool(permanent_water[ri, ci].all())
 
 
-def build_spatial_edges(coords, *, k=6, max_distance_m=1000.0, grid_rc=None, permanent_water=None):
-    # Grafo no dirigido kNN con pesos gaussianos por distancia euclídea en metros UTM.
+def build_spatial_edges(coords, *, k=6, max_distance_m=1000.0, grid_rc=None, permanent_water=None, shore_dist=None):
+    # Grafo kNN sobre agua con pesos gaussianos y atributos geométricos/direccionales por arista.
     coords = np.asarray(coords, dtype=np.float32)
     n = len(coords)
     if n < 2:
@@ -47,16 +47,30 @@ def build_spatial_edges(coords, *, k=6, max_distance_m=1000.0, grid_rc=None, per
 
     dists = np.array(list(edges.values()), dtype=np.float32)
     sigma = float(np.median(dists)) if np.median(dists) > 0 else 1.0
-    src, dst, weights = [], [], []
+    shore = np.zeros(n, dtype=np.float32) if shore_dist is None else np.asarray(shore_dist, dtype=np.float32)
+    shore_scale = float(np.max(shore)) if np.max(shore) > 0 else 1.0
+
+    src, dst, weights, attrs = [], [], [], []
     for (i, j), d in sorted(edges.items()):
         src.append(i)
         dst.append(j)
         weights.append(float(np.exp(-((d / sigma) ** 2))))
+        vec = coords[j] - coords[i]
+        u = vec / max(d, 1e-6)
+        # [distancia_norm, dir_x, dir_y, gradiente_costa] para atención asimétrica GATv2.
+        attrs.append([d / max_distance_m, float(u[0]), float(u[1]), float((shore[j] - shore[i]) / shore_scale)])
 
     edge_index = np.array([src, dst], dtype=np.int64)
     edge_weight = np.array(weights, dtype=np.float32)
+    edge_attr = np.array(attrs, dtype=np.float32)
     adj_norm = normalized_adjacency(n, edge_index, edge_weight)
-    return {"edge_index": edge_index, "edge_weight": edge_weight, "adj_norm": adj_norm, "sigma_m": sigma}
+    return {
+        "edge_index": edge_index,
+        "edge_weight": edge_weight,
+        "edge_attr": edge_attr,
+        "adj_norm": adj_norm,
+        "sigma_m": sigma,
+    }
 
 
 def normalized_adjacency(num_nodes, edge_index, edge_weight):
